@@ -1,18 +1,29 @@
 @extends('layouts.app')
 
-@section('title', 'Profile')
+@section('title', 'Profile - Gudang Bahan Baku')
 
 @section('content')
-    <h1>Profile</h1>
-
-    <div class="kartu">
-        <dl>
-            <dt>Username</dt>
-            <dd>{{ $username }}</dd>
-            <dt>Peran</dt>
-            <dd>{{ $peran }}</dd>
-            <dt>Lokasi</dt>
-            <dd>{{ $tempat }}</dd>
-        </dl>
-    </div>
+    <h1>Profile Pengguna</h1>
+    <table>
+        <tr>
+            <th>Nama</th>
+            <td>{{ $user->name }}</td>
+        </tr>
+        <tr>
+            <th>Username</th>
+            <td>{{ $user->username }}</td>
+        </tr>
+        <tr>
+            <th>Email</th>
+            <td>{{ $user->email }}</td>
+        </tr>
+        <tr>
+            <th>Role</th>
+            <td>{{ strtoupper($user->role) }}</td>
+        </tr>
+        <tr>
+            <th>Tempat</th>
+            <td>{{ $tempat }}</td>
+        </tr>
+    </table>
 @endsection

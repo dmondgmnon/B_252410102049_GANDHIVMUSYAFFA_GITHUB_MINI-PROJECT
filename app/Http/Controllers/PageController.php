@@ -2,18 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bahan;
+use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PageController extends Controller
 {
     public function login()
     {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
         return view('login');
     }
 
     public function masuk(Request $request)
     {
-        $request->validate([
+        $credentials = $request->validate([
             'username' => 'required|string|max:50',
             'password' => 'required|string',
         ], [
@@ -21,45 +28,40 @@ class PageController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $usernameBenar = 'admin';
-        $passwordBenar = '123';
-
-        if ($request->username !== $usernameBenar || $request->password !== $passwordBenar) {
+        if (! Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['login' => 'Username atau password salah.'])
                 ->withInput($request->only('username'));
         }
 
-        return redirect()->route('dashboard', ['username' => $request->username]);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard');
     }
 
-    public function dashboard(Request $request)
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
+    }
+
+    public function dashboard()
     {
         return view('dashboard', [
-            'username' => $request->query('username', 'Tamu'),
+            'totalBahan' => Bahan::count(),
+            'totalKategori' => Category::count(),
+            'totalStok' => Bahan::sum('jumlah'),
         ]);
     }
 
-    public function pengelolaan(Request $request)
-    {
-        $bahan = [
-            ['nama' => 'Beras',         'jumlah' => 25,  'satuan' => 'kg'],
-            ['nama' => 'Minyak Goreng', 'jumlah' => 12,  'satuan' => 'liter'],
-            ['nama' => 'Telur Ayam',    'jumlah' => 120, 'satuan' => 'butir'],
-        ];
-
-        return view('pengelolaan', [
-            'username' => $request->query('username', 'Tamu'),
-            'bahan'    => $bahan,
-        ]);
-    }
-
-    public function profile(Request $request)
+    public function profile()
     {
         return view('profile', [
-            'username' => $request->query('username', 'Tamu'),
-            'peran'    => 'Staf Gudang',
-            'tempat'   => 'Gudang Bahan Baku Restoran',
+            'user' => Auth::user(),
+            'tempat' => 'Gudang Bahan Baku Restoran',
         ]);
     }
 }
